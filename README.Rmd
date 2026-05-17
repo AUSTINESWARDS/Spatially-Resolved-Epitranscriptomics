@@ -1,0 +1,79 @@
+# Spatially Resolved Epitranscriptomics of Stress: A Mouse Brain Landscape
+
+## Project Overview
+This repository presents a robust computational framework for the investigation of **A-to-I RNA editing landscapes** in the mouse brain within the context of chronic stress. By integrating high-resolution **Spatial Transcriptomics (Visium)** with epitranscriptomic profiling, this pipeline characterizes the spatial distribution of editing events and identifies stress-responsive molecular signatures across distinct anatomical domains.
+
+**Key Scientific Objectives:**
+- **Spatial Segmentation**: Leveraging the `spCLUE` and `Leiden` algorithms to partition neural tissue into transcriptionally and anatomically coherent domains.
+- **Epitranscriptomic Quantification**: Constructing high-dimensional matrices of Inosine (G) and Adenosine (A) counts to model site-specific editing frequencies.
+- **Differential Editing Analysis**: Utilizing a Generalized Linear Model (GLM) framework via `DESeq2` to isolate stress-induced editing variance through interaction terms.
+
+---
+
+## Repository Structure
+
+```text
+├── data/                       # Structured Data Repository
+│   ├── raw/                    # Original Visium feature-barcode matrices & spatial metadata
+│   └── processed/              # High-value intermediate files (e.g., Clustered AnnData, filtered sites)
+├── results/                    # Curated Output
+│   ├── DESeq2_Results/         # Differential editing statistics per cluster (CSV)
+│   └── Plots/                  # Publication-quality visualizations (SVG/PNG 300dpi)
+├── scripts/                    # Computational Workflow (Execution Order: 1.x -> 2.x)
+│   ├── 1.1_spCLUE_leiden.ipynb # Unsupervised spatial domain identification & QC
+│   ├── 1.2_matrix_1.ipynb      # Matrix engineering (G/A pseudo-allele count extraction)
+│   ├── 1.3_filter1.ipynb       # Strict quality filtering (Depth & prevalence thresholding)
+│   ├── 1.4_DESeq2_input.ipynb  # Matrix restructuring for statistical modeling
+│   ├── 2.1_DESeq2_CwithS.r     # Core Differential Editing Test (Interaction Wald Test)
+│   ├── 2.2_Volcano_Plot.ipynb  # Visualization of the significant epitranscriptomic landscape
+│   ├── 2.3_Significant_Filter.ipynb # High-confidence site prioritization
+│   └── 2.4_after_DESeq2_barplot.ipynb # Comparative cluster-level statistics
+├── environment.yml             # Conda environment specification for full reproducibility
+├── AI_Declaration.md           # Formal declaration of AI-assisted development
+└── README.md                   # Comprehensive project documentation
+
+---
+
+# Getting Started
+## 1. System Requirements & Environment
+The pipeline utilizes a hybrid environment (Python 3.8+ and R 4.1+). To ensure functional reproducibility as per BIO319 requirements, use the provided Conda specification:
+
+# Clone the version-controlled repository
+git clone [https://github.com/XiahanHua/Spatial-Epitranscriptomics-Stress.git](https://github.com/XiahanHua/Spatial-Epitranscriptomics-Stress.git)
+cd Spatial-Epitranscriptomics-Stress
+
+# Instantiate the computational environment
+conda env create -f environment.yml
+conda activate sp_epitranscriptomics_env
+
+
+## 2. Analytical Workflow
+To reproduce the findings from raw counts to biological significance:
+- 1. Structural Analysis: Execute 1.1 to define the spatial context of the neural tissue.
+- 2. Matrix Construction: Run 1.2 and 1.3 to generate site-level count matrices. We apply a strict coverage threshold ($A+G \ge 10$) to mitigate stochastic noise in low-abundance transcripts.
+- 3. Statistical Modeling: Execute 2.1_DESeq2_CwithS.r. The model tests the hypothesis that the ratio of G/A counts changes as a function of stress condition, specifically extracting the interaction coefficient.
+- 4. Visualization: Run 2.2 - 2.4 to generate the analytical report figures.
+
+---
+
+# Methodology
+**Statistical Framework for A-to-I Editing**
+- This artifact employs a novel application of DESeq2 for epitranscriptomics. Rather than modeling gene expression, we model the probability of an edit event at a specific genomic coordinate as a binomial distribution approximated by the Negative Binomial GLM:
+- 1. Interaction Model: design = ~ condition + editing_type + condition:editing_type.
+- 2. Normalization: Instead of standard RLE normalization, we calculate custom sizeFactors based on total site depth ($A+G$) to decouple the editing frequency from local transcript abundance.
+- 3. Inference: Wald tests are conducted on the interaction term condition:editing_type to identify sites where the editing ratio is significantly shifted by chronic stress.
+
+# Reproducibility & Documentation
+## This project adheres to the FAIR (Findable, Accessible, Interoperable, and Reusable) principles:
+
+Reproducibility: All computational steps are documented with specific versions of dependencies (e.g., Scanpy v1.9, DESeq2 v1.34).
+
+Intermediate Assets: Processed data frames (e.g., Cluster_Matrices.csv) are provided to allow for modular validation of the statistical scripts.
+
+Documentation: Code cells are annotated with both technical docstrings and scientific rationales for parameter selection.
+
+Author: Xiahan Hua
+Project: BIO319 Computational Artifact
+Context: XJTLU/ Bioinformatics Research
+
+```

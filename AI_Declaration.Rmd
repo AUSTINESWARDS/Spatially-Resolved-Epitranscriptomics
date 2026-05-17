@@ -1,0 +1,21 @@
+---
+```
+# AI Use Declaration
+
+In accordance with the BIO319 Assessment criteria, this document outlines the extent and nature of Artificial Intelligence (AI) utilization in the creation of this Project Artifact.
+
+### 1. Computational Development
+- **Script Drafting**: AI (Gemini/GPT-4) was employed to optimize the vectorization of matrix operations in `1.4_DESeq2_input.ipynb`, significantly reducing computational latency.
+- **Algorithm Optimization**: AI provided consultation on the mathematical implementation of the `DESeq2` interaction model, ensuring the normalization factors correctly represented total site coverage ($A+G$).
+- **Debugging**: AI assisted in resolving recursive dependency errors between `Matplotlib` and `adjustText` libraries during high-density volcano plot generation.
+
+### 2. Scientific Documentation
+- **Technical Refinement**: AI tools were used to audit the clarity of technical descriptions in the `README.md` and to ensure that the methodology section accurately reflects standard bioinformatics nomenclature.
+
+### 3. Originality & Human Oversight
+- **Core Methodology**: The conceptual design of using spatial transcriptomics to study epitranscriptomic stress responses is the original work of the author.
+- **Data Interpretation**: All biological conclusions, including the selection of neural clusters and the interpretation of stress-responsive sites, were conducted solely by the author without AI influence.
+- **Verification**: Every line of code generated or refined by AI has been manually validated for functional accuracy and scientific integrity.
+
+**Author**: Xiahan Hua
+**Date**: May 2026

@@ -1,0 +1,51 @@
+# Spatially Resolved Epitranscriptomics: Mapping the A-to-I Landscape of Stress
+
+## Project Overview
+This project establishes a robust, end-to-end bioinformatics pipeline to investigate how chronic stress modulates **A-to-I RNA editing** across different anatomical regions of the mouse brain. By integrating **Spatial Transcriptomics (10x Genomics Visium)** with advanced epitranscriptomic statistical modeling, the pipeline identifies region-specific editing signatures that are otherwise masked in bulk RNA sequencing.
+
+**Scientific Significance:**
+- **Spatial Precision**: Unmasks the heterogeneity of RNA editing across complex neural architectures (e.g., Hippocampus vs. Cortex).
+- **Statistical Rigor**: Employs a Negative Binomial Generalized Linear Model (GLM) to isolate editing variance from gene expression variance.
+- **Reproducibility**: Optimized for modular execution, providing a clear path from raw spatial coordinates to biological discovery.
+
+---
+
+## Repository Structure & Workflow
+
+The pipeline is organized into two primary phases: **Data Engineering** and **Statistical Inference**.
+
+### Phase I: Upstream Data Engineering (Scripts 1.1 - 1.4)
+1.  **Spatial Domain Segmentation (`1.1_spCLUE_leiden.ipynb`)**: Performs unsupervised clustering using `spCLUE` and `Leiden` algorithms to define anatomically coherent brain regions across multiple samples.
+2.  **Epitranscriptomic Matrix Construction (`1.2_matrix_1.ipynb`)**: Extracts and aligns site-specific Inosine (G) and Adenosine (A) counts, creating a high-dimensional 12xN matrix (6 samples × 2 edit types).
+3.  **Strict Quality Control (`1.3_filter1.ipynb`)**: Implements a "Quality Gate" requiring a median site depth ($A+G \ge 10$) and prevalence in at least 3 samples to eliminate stochastic noise.
+4.  **Model Input Engineering (`1.4_DESeq2_input.ipynb`)**: Restructures data into stratified cohorts (Control vs. Stress) for downstream differential analysis.
+
+### Phase II: Differential Inference & Visual Analytics (Scripts 2.1 - 2.4)
+1.  **Interaction Wald Testing (`2.1_DESeq2_CwithS.r`)**: The core statistical engine. It uses `DESeq2` with an interaction design `~Condition + EditType + Condition:EditType` to specifically test for shifts in the G/A ratio.
+2.  **Landscape Visualization (`2.2_Volcano_Plot.ipynb`)**: Generates volcano plots to visualize the magnitude (Log2FC) and significance (-log10 P-value) of stress-responsive sites.
+3.  **High-Confidence Filtering (`2.3_Significant_Filter.ipynb`)**: Prioritizes biological targets by applying significance thresholds ($P_{adj} < 0.05$).
+4.  **Comparative Spatial Statistics (`2.4_after_DESeq2_barplot.ipynb`)**: Aggregates results across brain clusters to identify which anatomical regions are most sensitive to stress-induced RNA editing changes.
+
+---
+
+## Methodology & Technical Highlights
+
+### The "Pseudo-Allele" Modeling Approach
+Unlike standard differential expression analysis, this pipeline treats Inosine and Adenosine as two "alleles" at a single locus.
+
+- **Normalization Strategy**: A custom `sizeFactor` is calculated based on the total depth of each site ($A+G$). This ensures that a change in the "editing rate" is not confused with a change in the "gene expression level."
+- **Interaction Coefficient**: The pipeline specifically extracts the coefficient for `ConditionStress:EditTypeG`. A positive value indicates that stress increases the efficiency of the ADAR enzyme at that specific spatial coordinate.
+
+---
+
+## Reproducibility & FAIR Principles
+- **Containerization Readiness**: Dependencies are managed via a structured `environment.yml`.
+- **Transparency**: Every step includes data-cleaning logs and intermediate file exports (e.g., `Significant_Sites.csv`) to allow for independent verification.
+- **Scientific Integrity**: Includes a formal **AI Use Declaration** documenting the role of generative tools in code optimization and documentation refinement.
+
+---
+
+## Contact & Credits
+**Researcher**: Xiahan Hua
+**Institution**: Imperial College London
+**Module**: BIO319 - Bioinformatics Project Artifact
